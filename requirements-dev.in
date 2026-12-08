@@ -1,0 +1,6 @@
+
+-r requirements.in
+
+# Testing
+pytest==9.2.0
+

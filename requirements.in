@@ -1,0 +1,15 @@
+# LLM integration and configuration
+python-dotenv==1.2.4
+langchain-openai==1.8.8
+langchain-core==1.9.2
+pydantic==2.14.4
+
+# PDF ingestion and text splitting
+pypdf==7.3.1
+langchain-text-splitters==1.2.0
+
+# Vector database and local ONNX embeddings
+chromadb==1.5.9
+onnxruntime==1.32.0
+tokenizers==0.23.3
+
