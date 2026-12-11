@@ -1,11 +1,26 @@
 # Acceptance Criteria
 
+## Day 02 accepted evidence
+
+| Check | Acceptance evidence |
+|---|---|
+| Runtime | Docker Linux Python 3.13.18 imported and ran LangChain 1.5.3 and LangGraph 1.3.2. Windows LangGraph imports remain unsupported because Application Control blocks native `ormsgpack`. |
+| Workflow | A compiled sequential `StateGraph` ran the Orchestrator, Research, Classification, Evidence Review, and Report roles. Vision remained conditional and was skipped without an image. |
+| Routing recovery | The live model's requested `environmental_research -> report` route was deterministically expanded to research, classification, evidence review, and report for the EPA completeness scenario. |
+| Completeness | Explicit state counts `18` valid and `24` planned invoked the deterministic tool and returned `75.0%`; missing or invalid counts are not fabricated. |
+| Safety | Malformed routing and sample-count diagnostics remain distinct; report output remains an unapproved draft. |
+| Verification | Full regression: 44 passed. Targeted recovery regression: 15 passed. Offline and live smokes passed; the live smoke used five model invocations with retries disabled. Token usage and API cost remain unverified. |
+
+Memory/checkpointer behavior, HITL interruption/resumption, approval/revision or rejection, live vision, standalone Colab verification, five demonstrations, follow-up threads, and the final ZIP are not accepted by this evidence.
+
+## Day 01 documentation acceptance
+
 ETI-D01-T02 documentation is acceptable when the five requested documents exist, are in English, and the following checks can be made from them:
 
 | Check | Acceptance evidence |
 |---|---|
 | Source documentation | EPA 206-B-18-001, the official URL, local path, page count, size, and PDF-versus-printed-page distinction are stated. |
-| Requirement coverage | R01 through R20 are present, P0-prioritized, and each is marked PLANNED. |
+| Requirement coverage | R01 through R20 are present and P0-prioritized; statuses reflect the evidence available at the relevant milestone. |
 | Architecture | Six target agents are named with conditional activation, and the workflow identifies explicit state and evidence review. |
 | Tool planning | RAG retrieval and the deterministic data-completeness calculation are defined as the two proposed tools. |
 | Schedule | December 9 and 10 remain free; P0 completion is targeted by December 12. |

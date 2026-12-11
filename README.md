@@ -11,14 +11,19 @@ Use Python 3.13.17 and an independent virtual environment. The PDF is intentiona
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The verified Windows clean environment generated separate runtime and development locks: the runtime scope contains only application dependencies, while the development scope adds test tooling. Lock generation and `pip check` passed there. When lock regeneration is needed, use the working owner environment rather than guessing versions:
+The verified Windows clean environment generated separate runtime and development locks: the runtime scope contains only application dependencies, while the development scope adds test tooling. Lock generation and `pip check` passed there. When lock regeneration is needed, create a **clean isolated environment**; do not generate both locks from the development environment. Use this verified order:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip freeze | Set-Content requirements.txt
-.\.venv\Scripts\python.exe -m pip freeze | Set-Content requirements-dev.txt
+py -3.13 -m venv .local\lock-venv
+.\.local\lock-venv\Scripts\python.exe -m pip install -r requirements.in
+.\.local\lock-venv\Scripts\python.exe -m pip freeze | Set-Content requirements.txt
+.\.local\lock-venv\Scripts\python.exe -m pip install -c requirements.txt -r requirements-dev.in
+.\.local\lock-venv\Scripts\python.exe -m pip freeze | Set-Content requirements-dev.txt
+.\.local\lock-venv\Scripts\python.exe -m pip check
+.\.local\lock-venv\Scripts\python.exe -m pytest -q
 ```
 
-Review the resulting files to retain the documented runtime/development separation before accepting regenerated locks.
+Review the resulting files to retain the documented runtime/development separation before accepting regenerated locks. The runtime lock is generated before development dependencies are installed; the runtime lock is then used as a constraint when generating the development lock.
 
 ## EPA source
 
@@ -44,8 +49,14 @@ evidence = create_retrieval_tool(knowledge_base).invoke(
 completeness = calculate_completeness.invoke({"valid": 18, "planned": 24})
 ```
 
-`retrieve_epa_evidence` returns untrusted retrieved text, source metadata, and vector distance; distance is not a confidence score. `calculate_completeness` deterministically returns `valid / planned * 100`, rounded to two decimals.
+`retrieve_epa_evidence` returns untrusted retrieved text, source metadata, and vector distance; distance is not a confidence score. `calculate_completeness` deterministically calculates `valid / planned * 100`, rounds it to two decimal places, and returns `valid`, `planned`, and `completeness_percent`.
 
 ## Current status
 
-Day 01 verification is recorded in [docs/DAY_01_REPORT.md](docs/DAY_01_REPORT.md). Windows clean-environment and Google Colab virtualenv smoke verification passed. The final standalone notebook, multi-agent workflow, memory, human-in-the-loop flow, and final audit remain pending.
+Day 01 verification is recorded in [docs/DAY_01_REPORT.md](docs/DAY_01_REPORT.md); Day 02 evidence is recorded in [docs/DAY_02_REPORT.md](docs/DAY_02_REPORT.md). Docker Linux verified the six-role sequential LangGraph workflow, 44 regression tests, offline smoke, and a five-invocation live OpenRouter smoke. A request with 18 valid samples out of 24 planned samples produced the deterministic completeness result `75.0%`; Vision was correctly skipped without an image and the report remained unapproved.
+
+Windows Application Control blocks native `ormsgpack`, so LangGraph imports are not supported in the Windows runtime. Use the verified Docker Linux runtime for the Day 02 workflow. Memory, HITL, approval/revision, live vision, and final standalone Colab notebook verification remain pending.
+
+## Workflow entry point
+
+The explicitly invoked smoke workflow is `python -m src.live_smoke`. It defaults to deterministic offline structured models; `--live` is the explicit OpenRouter opt-in. Run it in the verified Docker Linux environment with explicit PDF and index paths. It returns an unapproved draft and does not implement memory or HITL.
