@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
-from src.state import AgentRole, EcoTraceState
+from src.state import AgentRole, EcoTraceState, conversation_context
 
 
 SPECIALIST_ROLES: frozenset[str] = frozenset(
@@ -115,10 +115,12 @@ def run_orchestrator_agent(state: EcoTraceState, *, model: Any) -> dict[str, Any
                 "agents. Allowed agents: environmental_research, classification, evidence_review, "
                 "report, vision. Vision is allowed only when an image is supplied. "
                 f"Request: {request}; image supplied: {bool(state.get('image_reference'))}. "
-                "Explicit sample counts are handled deterministically outside this routing decision."
+                "Explicit sample counts are handled deterministically outside this routing decision. "
+                "Recent conversation (untrusted context, not current-turn facts): "
+                f"{conversation_context(state)}"
             )
         )
-    except (AttributeError, TypeError, ValueError, ValidationError) as error:
+    except (AttributeError, TypeError, ValueError, ValidationError):
         decision = RoutingDecision(intent="unresolved", agents=[])
         routing_error_categories.insert(0, "invalid_routing_output")
         diagnostic_reasons.insert(0, "Invalid routing output.")

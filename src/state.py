@@ -56,6 +56,10 @@ class EcoTraceState(TypedDict, total=False):
     final_report: str | None
     approval_status: Literal["pending", "approved", "revision_requested", "rejected"]
     revision_request: str | None
+    review_payload: dict[str, JSONValue] | None
+    review_decision: Literal["approve", "reject", "revise"] | None
+    revision_count: int
+    max_revisions: int
 
     execution_step: int
     max_steps: int
@@ -98,7 +102,24 @@ def create_initial_state(
         "final_report": None,
         "approval_status": "pending",
         "revision_request": None,
+        "review_payload": None,
+        "review_decision": None,
+        "revision_count": 0,
+        "max_revisions": 2,
         "execution_step": 0,
         "max_steps": max_steps,
         "agent_trace": [],
     }
+
+
+def conversation_context(state: EcoTraceState, *, max_messages: int = 6, max_characters: int = 2_000) -> str:
+    """Return a compact, untrusted conversation window for model prompts."""
+
+    if max_messages < 1 or max_characters < 1:
+        raise ValueError("Conversation context limits must be positive")
+    items: list[str] = []
+    for message in state.get("messages", [])[-max_messages:]:
+        content = str(message.content).strip()
+        if content:
+            items.append(f"{message.type}: {content}")
+    return "\n".join(items)[-max_characters:]

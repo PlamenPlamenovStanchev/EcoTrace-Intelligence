@@ -46,6 +46,9 @@ Windows runtime and development lock files were generated and verified in a clea
 - `langchain-chroma` is intentionally omitted because the implementation uses the native Chroma API.
 - Secrets are read only from `OPENROUTER_API_KEY` environment variables or Colab Secrets; `.env.example` contains placeholders only.
 - Windows Application Control blocks the native `ormsgpack` module: dependency installation and `pip check` succeed, but LangGraph imports fail in that environment. Docker Linux imports of `ormsgpack`, `create_agent`, `StateGraph`, `add_messages`, `InMemorySaver`, `interrupt`, and `Command` are owner-verified. Do not repair the Windows environment or alter security policies.
+- Day 03 uses optional injected `InMemorySaver` checkpointing. It retains reducer-managed conversation messages per explicit thread ID but is process-local and non-durable. Every new request resets routing, evidence, calculations, images, traces, reports, and approval fields.
+- Human review uses native `interrupt()` and `Command(resume=...)`. Only explicit approval of the current draft sets `final_report`; rejection leaves it unset. Revisions require bounded, untrusted human feedback, are capped at two per request, receive a fresh draft-bound review ID, and safely return the existing draft for review if the revision model fails or its budget is exhausted.
+- `scripts/build_notebook.py` embeds the nine accepted modules verbatim into a standalone nbformat 4.5 notebook. It defaults to offline fixtures; live EPA/ONNX, OpenRouter, and vision remain explicit owner-controlled work.
 
 ## Planned components
 

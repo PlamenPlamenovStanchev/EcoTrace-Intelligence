@@ -162,3 +162,4 @@ def test_graph_error_does_not_erase_existing_uncertainty() -> None:
 
     assert "Invalid routing output" in result["uncertainty"]["reason"]
     assert "Agent error" in result["uncertainty"]["reason"]
+    assert "offline model failure" not in result["uncertainty"]["reason"]

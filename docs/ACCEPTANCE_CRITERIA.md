@@ -1,5 +1,13 @@
 # Acceptance Criteria
 
+## Day 03 owner-verified evidence
+
+- Docker Linux regression: 55 passed in 1.59 seconds; memory 3 passed, HITL 4 passed, and combined memory/HITL/revision 11 passed. `pip check` reported no broken requirements.
+- The offline integration smoke passed with five fake model invocations, no errors or failed assertions, and deterministic completeness of 18/24 = 75.0%.
+- Checkpoint memory, thread isolation, bounded history, native interruption/resumption, approval, rejection, bounded revision, stale draft-ID protection, and revision-failure safety are verified offline.
+- `python scripts/build_notebook.py` generated a 27-cell, 12-code-cell standalone notebook embedding nine modules. Structure, compilation, cleared outputs, repository-import isolation, Mermaid generation, and isolated Docker execution all passed. Offline scenarios A–H passed 8/8.
+- No new live OpenRouter calls occurred during Day 03 verification. Final Google Colab execution, live EPA/ONNX/OpenRouter notebook verification, and live vision remain pending.
+
 ## Day 02 accepted evidence
 
 | Check | Acceptance evidence |

@@ -55,8 +55,10 @@ completeness = calculate_completeness.invoke({"valid": 18, "planned": 24})
 
 Day 01 verification is recorded in [docs/DAY_01_REPORT.md](docs/DAY_01_REPORT.md); Day 02 evidence is recorded in [docs/DAY_02_REPORT.md](docs/DAY_02_REPORT.md). Docker Linux verified the six-role sequential LangGraph workflow, 44 regression tests, offline smoke, and a five-invocation live OpenRouter smoke. A request with 18 valid samples out of 24 planned samples produced the deterministic completeness result `75.0%`; Vision was correctly skipped without an image and the report remained unapproved.
 
-Windows Application Control blocks native `ormsgpack`, so LangGraph imports are not supported in the Windows runtime. Use the verified Docker Linux runtime for the Day 02 workflow. Memory, HITL, approval/revision, live vision, and final standalone Colab notebook verification remain pending.
+Day 03 owner verification added checkpoint-backed conversation memory, explicit thread isolation, native LangGraph human review, approval/rejection, and a maximum of two feedback-guided revisions. `InMemorySaver` is process-local only: it does not persist across runtime restarts. A standalone notebook is generated with `python scripts/build_notebook.py`; it embeds the nine accepted production modules and defaults to offline fixture demonstrations. Docker Linux executed all 27 notebook cells and scenarios A–H (8/8) successfully. This does not verify live EPA/ONNX retrieval, OpenRouter, or live vision in Colab.
+
+Windows Application Control blocks native `ormsgpack`, so LangGraph imports are not supported in the Windows runtime. Use the verified Docker Linux runtime for graph verification.
 
 ## Workflow entry point
 
-The explicitly invoked smoke workflow is `python -m src.live_smoke`. It defaults to deterministic offline structured models; `--live` is the explicit OpenRouter opt-in. Run it in the verified Docker Linux environment with explicit PDF and index paths. It returns an unapproved draft and does not implement memory or HITL.
+The explicitly invoked smoke workflow is `python -m src.live_smoke`. It defaults to deterministic offline structured models; `--live` is the explicit OpenRouter opt-in. Run it in the verified Docker Linux environment with explicit PDF and index paths. The session workflow adds checkpoint memory and human review; only an explicit human approval of the current draft may populate `final_report`.
